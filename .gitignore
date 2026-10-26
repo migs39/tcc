@@ -1,1 +1,4 @@
 # LaTeX (artefatos de compilação)
+
+# Chave privada que assina o pacote do catálogo (D-006); nunca versionar
+*.ed25519
