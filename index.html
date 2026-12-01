@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Livraria OT — Oblivious Transfer para privacidade em transações digitais</title>
+<meta name="description" content="Projeto de Formatura PCS/Poli-USP 2026: uma livraria digital em que a loja recebe o pagamento sem saber quais livros o cliente comprou.">
+<style>
+@font-face { font-family: "JetBrains Mono"; src: url("fontes/JetBrainsMono.woff2") format("woff2"); font-weight: 100 800; font-display: swap; }
+@font-face { font-family: "Space Grotesk"; src: url("fontes/SpaceGrotesk.woff2") format("woff2"); font-weight: 300 700; font-display: swap; }
+:root {
+  color-scheme: dark;
+  --fundo: #05070a; --janela: #0d1117; --painel: #121922; --linha: #22303b; --linha-forte: #2f4250;
+  --texto: #d6e4dc; --suave: #8ea39a; --acento: #39d98a; --acento-fundo: #13231b; --sobre-acento: #04110a;
+  --alerta: #ffb020; --erro: #ff7a7a; --raio: 4px;
+  --mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+  --titulo: "Space Grotesk", "Segoe UI", sans-serif;
+}
+* { box-sizing: border-box; }
+html { background: var(--fundo); scroll-behavior: smooth; }
+body { margin: 0; font: 15px/1.65 var(--mono); color: var(--texto); background: var(--janela); -webkit-font-smoothing: antialiased; }
+h1, h2, h3 { font-family: var(--titulo); line-height: 1.15; margin: 0; }
+a { color: var(--acento); text-underline-offset: 3px; }
+a:hover { color: #7af0b6; }
+:focus-visible { outline: 2px solid var(--acento); outline-offset: 2px; }
+::selection { background: var(--acento); color: var(--sobre-acento); }
+.wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+header.topo { border-bottom: 1px solid var(--linha); background: rgba(10,14,19,.92); position: sticky; top: 0; z-index: 5; backdrop-filter: blur(6px); }
+header.topo .wrap { display: flex; align-items: center; justify-content: space-between; min-height: 60px; gap: 16px; }
+.marca { display: flex; align-items: center; gap: 10px; font-family: var(--titulo); font-weight: 700; font-size: 18px; color: var(--texto); text-decoration: none; }
+.cadeado { width: 30px; height: 30px; display: grid; place-items: center; background: var(--acento); color: var(--sobre-acento); border-radius: 6px; }
+nav a { color: var(--suave); text-decoration: none; font-size: 13px; margin-left: 18px; }
+nav a:hover { color: var(--acento); }
+.hero { padding: 72px 0 56px; border-bottom: 1px solid var(--linha); background:
+  radial-gradient(900px 400px at 85% -10%, rgba(57,217,138,.10), transparent 60%), var(--janela); }
+.rotulo { font-size: 12px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--acento); }
+.hero h1 { font-size: clamp(32px, 5vw, 54px); margin: 14px 0 18px; max-width: 16ch; }
+.hero p.lead { font-size: 17px; color: var(--texto); max-width: 62ch; margin: 0 0 10px; }
+.hero p.sub { color: var(--suave); max-width: 70ch; margin: 0 0 26px; font-size: 14px; }
+.botoes { display: flex; flex-wrap: wrap; gap: 12px; }
+.botao { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; font: 700 15px var(--titulo);
+  border: 1px solid var(--acento); border-radius: var(--raio); background: var(--acento); color: var(--sobre-acento); text-decoration: none; }
+.botao:hover { background: #5ce6a1; color: var(--sobre-acento); }
+.botao.sec { background: transparent; color: var(--acento); }
+.botao.sec:hover { background: var(--acento-fundo); }
+section { padding: 64px 0; border-bottom: 1px solid var(--linha); }
+section h2 { font-size: 30px; margin-bottom: 8px; }
+section .intro { color: var(--suave); max-width: 72ch; margin: 0 0 28px; }
+.grade { display: grid; gap: 16px; }
+.g2 { grid-template-columns: repeat(2, minmax(0,1fr)); }
+.g3 { grid-template-columns: repeat(3, minmax(0,1fr)); }
+.g5 { grid-template-columns: repeat(5, minmax(0,1fr)); }
+.cartao { background: var(--painel); border: 1px solid var(--linha); border-radius: var(--raio); padding: 20px 22px; }
+.cartao h3 { font-size: 18px; margin-bottom: 8px; }
+.cartao p { margin: 0; color: var(--texto); font-size: 14px; }
+.cartao .nota { color: var(--suave); font-size: 13px; margin-top: 8px; }
+.passos { counter-reset: p; list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+.passos li { counter-increment: p; display: grid; grid-template-columns: 34px 1fr; gap: 12px; align-items: start; font-size: 14px; }
+.passos li::before { content: counter(p); width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--acento-fundo); border: 1px solid var(--acento); color: var(--acento); font-weight: 700; font-size: 13px; }
+.diagrama { background: var(--fundo); border: 1px solid var(--linha); border-radius: var(--raio); padding: 18px; margin-bottom: 24px; }
+.diagrama svg { width: 100%; height: auto; display: block; }
+.tabela { overflow-x: auto; border: 1px solid var(--linha); border-radius: var(--raio); }
+table { width: 100%; border-collapse: collapse; font-size: 14px; background: var(--janela); }
+th { text-align: left; padding: 10px 14px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--suave); background: var(--painel); border-bottom: 1px solid var(--linha); }
+td { padding: 11px 14px; border-bottom: 1px solid var(--linha); vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+td.nao { color: var(--erro); }
+td.parte { font-family: var(--titulo); font-weight: 700; }
+.selo { display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; border: 1px solid; margin-bottom: 8px; }
+.selo.formal { color: var(--acento); border-color: var(--acento); }
+.selo.premissa { color: var(--alerta); border-color: var(--alerta); }
+.selo.eng { color: #8ab4ff; border-color: #8ab4ff; }
+.numero { font: 700 34px var(--titulo); color: var(--acento); line-height: 1.1; }
+.meta { font-size: 12px; color: var(--suave); margin-top: 6px; }
+figure { margin: 0; }
+figure img { width: 100%; height: auto; display: block; border: 1px solid var(--linha); border-radius: var(--raio); }
+figcaption { color: var(--suave); font-size: 13px; margin-top: 10px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { display: inline-flex; align-items: center; min-height: 30px; padding: 0 12px; border: 1px solid var(--linha); border-radius: 999px; background: var(--painel); font-size: 13px; }
+.equipe li { margin-bottom: 4px; }
+footer { padding: 32px 0 48px; color: var(--suave); font-size: 13px; }
+@media (max-width: 860px) { .g2, .g3 { grid-template-columns: 1fr; } .g5 { grid-template-columns: repeat(2, minmax(0,1fr)); } nav { display: none; } }
+</style>
+</head>
+<body>
+<header class="topo">
+  <div class="wrap">
+    <a class="marca" href="#"><span class="cadeado" aria-hidden="true">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+    </span>Livraria OT</a>
+    <nav aria-label="Seções">
+      <a href="#problema">Problema</a><a href="#como">Como funciona</a><a href="#privacidade">Privacidade</a><a href="#resultados">Resultados</a><a href="#equipe">Equipe</a><a href="#arquivos">Arquivos</a>
+    </nav>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="wrap">
+    <div class="rotulo">Projeto de Formatura · PCS / Escola Politécnica da USP · 2026</div>
+    <h1>A loja recebe o pagamento, mas não sabe o que você comprou.</h1>
+    <p class="lead">Um protótipo de livraria digital que usa <em>Oblivious Transfer</em> (OT) para entregar os livros escolhidos sem revelar a escolha ao vendedor.</p>
+    <p class="sub">Aplicação de Protocolos de Oblivious Transfer para Preservação de Privacidade em Transações Digitais</p>
+    <div class="botoes">
+      <a class="botao" href="#como">Como funciona</a>
+      <a class="botao sec" href="arquivos/S19-Poster.pdf">Pôster (PDF)</a>
+      <a class="botao sec" href="arquivos/S19-PressRelease.pdf">Press release (PDF)</a>
+    </div>
+  </div>
+</div>
+
+<main>
+<section id="problema">
+  <div class="wrap">
+    <h2>O problema</h2>
+    <p class="intro">Numa loja virtual comum, cada compra revela ao vendedor exatamente o que o cliente comprou. No caso de livros, esse histórico diz muito sobre interesses, opiniões e crenças do leitor.</p>
+    <div class="grade g3">
+      <div class="cartao"><h3>Dado com valor comercial</h3><p>O histórico de compras alimenta perfis de consumo e anúncios direcionados.</p></div>
+      <div class="cartao"><h3>A lei não basta</h3><p>A LGPD regula o uso dos dados pessoais, mas a própria compra é base legal para a loja guardá-los.</p></div>
+      <div class="cartao"><h3>Objetivo</h3><p>Uma livraria em que a loja recebe o pagamento e entrega os livros, mas <strong>não sabe quais livros</strong> foram comprados.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="como">
+  <div class="wrap">
+    <h2>Como funciona</h2>
+    <p class="intro">No OT 1-de-n, o emissor tem n mensagens e o receptor obtém exatamente a que escolheu: o emissor não descobre qual foi, e o receptor não aprende as outras. Na livraria, as mensagens são as chaves AES dos livros de um grupo de mesmo preço. O cliente paga pelo grupo e pela quantidade N e recebe só as N chaves que escolheu.</p>
+
+    <div class="diagrama" role="img" aria-label="Diagrama: o programa local troca mensagens com o site e com a CDN; o site cobra no gateway; a CDN reporta ao site só os tokens usados.">
+      <svg viewBox="0 0 1000 420" xmlns="http://www.w3.org/2000/svg" font-family="JetBrains Mono, monospace">
+        <defs>
+          <marker id="s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#39d98a"/></marker>
+        </defs>
+        <g font-size="13" fill="#d6e4dc">
+          <rect x="20" y="20" width="230" height="380" rx="6" fill="#13231b" stroke="#39d98a" stroke-width="1.5"/>
+          <text x="135" y="56" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-weight="700" font-size="20">Programa local</text>
+          <text x="135" y="80" text-anchor="middle" fill="#8ea39a" font-size="12">no computador do cliente</text>
+          <text x="40" y="150" fill="#39d98a" font-weight="700">1</text><text x="60" y="150">sorteia a semente e</text><text x="60" y="168">gera a requisição do OT</text>
+          <text x="40" y="330" fill="#39d98a" font-weight="700">7</text><text x="60" y="330">extrai as chaves com</text><text x="60" y="348">a semente e decifra</text>
+
+          <rect x="470" y="20" width="230" height="120" rx="6" fill="#121922" stroke="#2f4250" stroke-width="1.5"/>
+          <text x="585" y="62" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-weight="700" font-size="20">Site</text>
+          <text x="585" y="88" text-anchor="middle" fill="#8ea39a" font-size="12">catálogo, cobrança, emissor</text>
+          <text x="585" y="106" text-anchor="middle" fill="#8ea39a" font-size="12">do OT, assinatura cega</text>
+
+          <rect x="470" y="280" width="230" height="120" rx="6" fill="#121922" stroke="#2f4250" stroke-width="1.5"/>
+          <text x="585" y="322" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-weight="700" font-size="20">CDN</text>
+          <text x="585" y="348" text-anchor="middle" fill="#8ea39a" font-size="12">livros cifrados; 1 livro</text>
+          <text x="585" y="366" text-anchor="middle" fill="#8ea39a" font-size="12">por token não usado</text>
+
+          <rect x="800" y="20" width="180" height="120" rx="6" fill="#121922" stroke="#2f4250" stroke-width="1.5" stroke-dasharray="5 4"/>
+          <text x="890" y="70" text-anchor="middle" font-family="Space Grotesk, sans-serif" font-weight="700" font-size="20">Gateway</text>
+          <text x="890" y="96" text-anchor="middle" fill="#8ea39a" font-size="12">cobra grupo × N</text>
+        </g>
+        <g stroke="#39d98a" stroke-width="2" fill="none">
+          <line x1="255" y1="55" x2="465" y2="55" marker-end="url(#s)"/>
+          <line x1="465" y1="105" x2="255" y2="105" marker-end="url(#s)"/>
+          <line x1="255" y1="315" x2="465" y2="315" marker-end="url(#s)"/>
+          <line x1="465" y1="365" x2="255" y2="365" marker-end="url(#s)"/>
+          <line x1="705" y1="80" x2="795" y2="80" marker-end="url(#s)"/>
+          <line x1="585" y1="275" x2="585" y2="145" marker-end="url(#s)"/>
+        </g>
+        <g font-size="12" fill="#d6e4dc">
+          <text x="262" y="45"><tspan fill="#39d98a" font-weight="700">2 </tspan>e-mail + requisição OT</text>
+          <text x="276" y="74" fill="#8ea39a">+ N valores cegados</text>
+          <text x="262" y="125"><tspan fill="#39d98a" font-weight="700">4 </tspan>resposta do OT +</text>
+          <text x="276" y="141" fill="#8ea39a">N assinaturas cegas</text>
+          <text x="262" y="305"><tspan fill="#39d98a" font-weight="700">5 </tspan>1 token por livro</text>
+          <text x="276" y="385" fill="#8ea39a">livro cifrado</text>
+          <text x="740" y="70" text-anchor="middle"><tspan fill="#39d98a" font-weight="700">3</tspan></text>
+          <text x="597" y="205"><tspan fill="#39d98a" font-weight="700">6 </tspan>reporte: só tokens</text>
+          <text x="611" y="222" fill="#8ea39a">usados e quantidade</text>
+        </g>
+      </svg>
+    </div>
+
+    <div class="grade g2">
+      <ol class="passos">
+        <li>O programa local sorteia uma semente nova (CSPRNG), salva semente e escolhas e gera a requisição do OT.</li>
+        <li>Envia ao site o e-mail, a requisição e N valores cegados. Não há conta de cliente.</li>
+        <li>O site cobra o preço do grupo × N no gateway, nunca por livro.</li>
+        <li>Pago, o site devolve a resposta do OT e N assinaturas cegas; a resposta também vai por e-mail.</li>
+      </ol>
+      <ol class="passos" start="5" style="counter-reset: p 4">
+        <li>O programa remove o cegamento e troca cada token por um livro cifrado na CDN.</li>
+        <li>A CDN reporta ao site, em lotes embaralhados, só os tokens usados e a quantidade, sem livro e sem horário.</li>
+        <li>Com a semente, o programa extrai as chaves e decifra os livros. A chave final nunca trafega pela rede.</li>
+      </ol>
+    </div>
+    <p class="intro" style="margin:18px 0 0">Se algo falhar depois do pagamento, o programa refaz o receptor com a semente salva e usa a resposta recebida por e-mail.</p>
+    <div>
+    </div>
+  </div>
+</section>
+
+<section id="privacidade">
+  <div class="wrap">
+    <h2>O que cada parte sabe</h2>
+    <p class="intro">A arquitetura separa o conhecimento entre o site, a CDN e o gateway de pagamento.</p>
+    <div class="tabela">
+      <table>
+        <thead><tr><th>Parte</th><th>Sabe</th><th>Não sabe</th></tr></thead>
+        <tbody>
+          <tr><td class="parte">Site</td><td>e-mail, pagamento, grupo, N</td><td class="nao">quais livros do grupo; a chave final</td></tr>
+          <tr><td class="parte">Site, ao receber o reporte</td><td>tokens usados, quantidade</td><td class="nao">em qual compra cada token foi emitido</td></tr>
+          <tr><td class="parte">CDN</td><td>quais livros foram baixados, por token</td><td class="nao">quem comprou</td></tr>
+          <tr><td class="parte">Gateway</td><td>valor e dados de pagamento</td><td class="nao">quais livros</td></tr>
+          <tr><td class="parte">E-mail do cliente</td><td>resposta do OT</td><td class="nao">a chave, sem a semente local</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="grade g3" style="margin-top:18px">
+      <div class="cartao"><span class="selo formal">Garantia formal</span><p>O site não aprende a escolha (privacidade do receptor do OT); o cliente só obtém as N chaves escolhidas; os tokens de assinatura cega não se ligam à compra.</p></div>
+      <div class="cartao"><span class="selo premissa">Premissa</span><p>Site e CDN não fazem conluio. Esconder <em>quem</em> comprou está fora do escopo.</p></div>
+      <div class="cartao"><span class="selo eng">Escolha de engenharia</span><p>Catálogo completo e igual para todos, com busca local; o programa se comporta igual na rede, abram as chaves ou não.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="programa">
+  <div class="wrap">
+    <h2>O protótipo</h2>
+    <p class="intro">Três componentes: o site, a CDN e o programa local. O programa baixa o catálogo inteiro num pacote assinado e faz a busca e a navegação no próprio computador do cliente.</p>
+    <div class="grade g2">
+      <figure><img src="img/programa-local.jpg" alt="Janela do programa local mostrando o catálogo em grupos de preço" loading="lazy" width="1289" height="837"><figcaption>Programa local (Windows): catálogo por grupos de mesmo preço, com assinatura do pacote conferida.</figcaption></figure>
+      <figure><img src="img/pagina-publica.jpg" alt="Página pública do site com versão, hash e chave pública do catálogo" loading="lazy" width="1140" height="535"><figcaption>Página pública do site: igual para todos, sem cookies nem scripts; publica a versão, o SHA-256 e a chave do catálogo.</figcaption></figure>
+    </div>
+    <h3 style="margin:32px 0 12px; font-size:18px">Tecnologias</h3>
+    <div class="chips">
+      <span class="chip">Go</span><span class="chip">PostgreSQL</span><span class="chip">libOTe (C++) · OT base Masny–Rindal</span><span class="chip">OT 1-de-n de Naor–Pinkas</span><span class="chip">Assinatura cega RSA-3072 (RFC 9474)</span><span class="chip">AES-256-GCM</span><span class="chip">Ed25519</span><span class="chip">WebView2</span>
+    </div>
+  </div>
+</section>
+
+<section id="resultados">
+  <div class="wrap">
+    <h2>Resultados</h2>
+    <p class="intro">Medições do protótipo comparadas às metas dos requisitos não funcionais.</p>
+    <div class="grade g5">
+      <div class="cartao"><div class="numero">0,25 s</div><p>compra completa de ponta a ponta</p><div class="meta">meta ≤ 1 min (RNF03)</div></div>
+      <div class="cartao"><div class="numero">80 ms</div><p>busca local no catálogo</p><div class="meta">meta ≤ 5 s (RNF02)</div></div>
+      <div class="cartao"><div class="numero">1.213</div><p>compras por minuto no site, 4 núcleos</p><div class="meta">meta ≥ 600 (RNF05)</div></div>
+      <div class="cartao"><div class="numero">24 + 51</div><p>casos de ponta a ponta e testes automatizados</p><div class="meta">requisitos funcionais verificados</div></div>
+      <div class="cartao"><div class="numero">128 bits</div><p>de segurança em todas as primitivas</p><div class="meta">RNF01</div></div>
+    </div>
+    <div class="cartao" style="margin-top:18px">
+      <h3>Conclusão</h3>
+      <p>O OT pode ser integrado a um fluxo de compra completo, com pagamento, entrega e remuneração da CDN, escondendo da loja os livros comprados. Os testes mostram que o que o site grava, registra e responde não depende da escolha do cliente. A não conivência entre a loja e a CDN continua sendo uma premissa.</p>
+    </div>
+  </div>
+</section>
+
+<section id="equipe">
+  <div class="wrap">
+    <h2>Equipe</h2>
+    <div class="grade g2" style="margin-top:20px">
+      <div class="cartao"><span class="rotulo">Integrantes</span>
+        <ul class="equipe" style="margin:10px 0 0; padding-left:18px">
+          <li>João Paulo Garcia</li><li>João Pedro Magalhães</li><li>Miguel Luis Schwengber</li>
+        </ul></div>
+      <div class="cartao"><span class="rotulo">Orientador</span>
+        <p style="margin-top:10px">Prof. Dr. Thales Areco Bandiera Paiva</p>
+        <p class="nota">Departamento de Engenharia de Computação e Sistemas Digitais (PCS), Escola Politécnica da Universidade de São Paulo. Projeto de Formatura II (PCS3860), Engenharia de Computação, 2026.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="arquivos" style="border-bottom:0">
+  <div class="wrap">
+    <h2>Arquivos</h2>
+    <div class="botoes" style="margin-top:20px">
+      <a class="botao" href="arquivos/S19-Poster.pdf">Pôster (PDF)</a>
+      <a class="botao sec" href="arquivos/S19-PressRelease.pdf">Press release (PDF)</a>
+      <a class="botao sec" href="https://github.com/migs39/tcc">Código-fonte no GitHub</a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">Livraria OT · Projeto de Formatura PCS/Poli-USP 2026 · Fontes JetBrains Mono e Space Grotesk sob a SIL Open Font License (<a href="fontes/JetBrainsMono-OFL.txt">1</a>, <a href="fontes/SpaceGrotesk-OFL.txt">2</a>). Página estática, sem cookies, scripts ou serviços de terceiros.</div>
+</footer>
+</body>
+</html>
