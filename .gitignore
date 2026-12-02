@@ -36,3 +36,12 @@ bin/
 scripts/demo_admin.txt
 scripts/*.log
 scripts/*.pdf
+
+# Arquivos locais, fora do repositório
+entrega/
+CLAUDE.md
+Claude outputs/
+Especificacao_Detalhada.pdf
+docs/*
+!docs/monografia/
+!docs/decisoes.md
