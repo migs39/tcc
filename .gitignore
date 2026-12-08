@@ -22,6 +22,7 @@ docs/monografia/main.pdf
 
 # Binário auxiliar do OT: build e dependências (libOTe) locais
 ot-helper/build/
+ot-helper/build-linux/
 ot-helper/deps/
 
 # Saídas locais de desenvolvimento
