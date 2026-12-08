@@ -3,20 +3,20 @@ Livraria OT - programa local para Linux (protótipo do TCC, Poli-USP 2026)
 Uma livraria em que a loja recebe o pagamento, mas não sabe quais livros
 você comprou. A escolha é protegida por Oblivious Transfer.
 
-Instalação (Debian, Ubuntu e derivados, x86-64):
+Instalação (Ubuntu 24.10 ou mais novo, Debian 13; x86-64 com AVX2):
   sudo apt install ./livraria-ot_<versão>_amd64.deb
 Remoção:
   sudo apt remove livraria-ot
 
-No Linux há só a linha de comando; a janela gráfica existe apenas no
-Windows. Para começar:
-  livraria                  (lista os comandos)
-  livraria catalogo
-  livraria grupos
-  livraria comprar -email voce@exemplo.com -livros 3,7
-  livraria compras
-O pagamento é simulado: nada é cobrado. Para testar uma recusa, use
-"-pagamento recusar".
+Como usar:
+1. Abra "Livraria OT" no menu de aplicativos (ou rode livraria-ot).
+2. Baixe o catálogo, escolha os livros de um mesmo grupo de preço, informe
+   um e-mail e compre. O pagamento é simulado: nada é cobrado. Para testar
+   uma recusa, escolha "Recusar" no pagamento.
+3. Os livros decifrados ficam na aba Biblioteca.
+
+A mesma coisa em linha de comando: livraria (sem argumentos, lista os
+comandos).
 
 O que fica no seu computador: o catálogo, a semente de cada compra e os
 livros decifrados, em ~/.config/livraria-ot (ou em $LIVRARIA_DADOS). A
@@ -26,8 +26,10 @@ O programa só conversa com a loja e com a distribuição dos livros (CDN).
 Ele não manda telemetria nem procura atualizações.
 
 Arquivos instalados:
-  /usr/bin/livraria                 link para o programa
-  /usr/lib/livraria-ot/livraria     linha de comando
+  /usr/lib/livraria-ot/livraria-ot  janela do programa (WebKitGTK)
+  /usr/lib/livraria-ot/livraria     a mesma coisa em linha de comando
   /usr/lib/livraria-ot/ot-helper    Oblivious Transfer (libOTe, MR19)
+  /usr/bin/livraria-ot, /usr/bin/livraria   links para os dois acima
+  /usr/share/applications/livraria-ot.desktop   atalho no menu
 
 Código-fonte: https://github.com/migs39/tcc

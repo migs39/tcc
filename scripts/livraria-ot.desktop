@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Livraria OT
+Comment=Compre livros sem que a loja saiba quais (Oblivious Transfer)
+Exec=livraria-ot
+Icon=livraria-ot
+Terminal=false
+Categories=Office;Network;
+StartupWMClass=livraria-ot

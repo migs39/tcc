@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <!-- Ícone da Livraria OT (tema "Cofre criptográfico", D-014): livro aberto com fechadura. -->
+  <rect x="4" y="4" width="120" height="120" rx="22" fill="#0d1117" stroke="#2f4250" stroke-width="4"/>
+  <path d="M64 38 C52 30 36 29 24 32 V94 C36 91 52 92 64 100 C76 92 92 91 104 94 V32 C92 29 76 30 64 38 Z"
+        fill="#13231b" stroke="#39d98a" stroke-width="5" stroke-linejoin="round"/>
+  <line x1="64" y1="38" x2="64" y2="100" stroke="#39d98a" stroke-width="5"/>
+  <circle cx="64" cy="60" r="10" fill="#39d98a"/>
+  <path d="M59 66 L57 82 H71 L69 66 Z" fill="#39d98a"/>
+</svg>

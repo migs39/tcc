@@ -1,10 +1,12 @@
 #!/bin/bash
 # Gera o pacote .deb do programa local para Linux (Debian/Ubuntu), o par do
-# LivrariaOT-cliente.zip do build_app.bat. Leva a linha de comando `livraria`
-# e o `ot-helper`; a janela gráfica só existe no Windows (D-014).
+# LivrariaOT-cliente.zip do build_app.bat (D-016). Leva a janela `livraria-ot`
+# (WebKitGTK, com atalho no menu de aplicativos), a linha de comando
+# `livraria` e o `ot-helper`.
 #
-# Pré-requisitos: Go (versão do programa-local/go.mod), cmake, g++, dpkg-deb
-# e o libOTe compilado por scripts/build_libote.sh.
+# Pré-requisitos: Go (versão do programa-local/go.mod), cmake, g++, dpkg-deb,
+# o libOTe compilado por scripts/build_libote.sh e os headers do WebKitGTK:
+#   sudo apt install libwebkit2gtk-4.1-dev
 #
 # Variáveis (todas opcionais):
 #   PUBLICO=https://<maquina>.<tailnet>.ts.net  embute o site (443) e a CDN
@@ -54,6 +56,18 @@ cmake --build "$RAIZ/ot-helper/build-linux" --parallel "$(nproc)"
 echo "=== livraria"
 mkdir -p "$BIN/linux"
 (cd "$RAIZ/programa-local" && CGO_ENABLED=0 go build -trimpath -ldflags "$FLAGS" -o "$BIN/linux/livraria" ./cmd/livraria)
+
+echo "=== janela"
+# O webview_go pede webkit2gtk-4.0 ao pkg-config, mas as distribuições atuais
+# só têm a 4.1 (mesma API, com libsoup 3). Se a 4.0 faltar, um .pc temporário
+# aponta uma para a outra.
+PCX=$(mktemp -d)
+if ! ${PKG_CONFIG:-pkg-config} --exists webkit2gtk-4.0 2> /dev/null; then
+  printf 'Name: webkit2gtk-4.0\nDescription: alias para webkit2gtk-4.1\nVersion: 2\nRequires: webkit2gtk-4.1\n' > "$PCX/webkit2gtk-4.0.pc"
+fi
+(cd "$RAIZ/programa-local" && PKG_CONFIG_PATH="$PCX${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}" CGO_ENABLED=1 \
+  go build -tags webkit -trimpath -ldflags "$FLAGS" -o "$BIN/linux/livraria-ot" ./cmd/livraria-janela)
+rm -rf "$PCX"
 install -m 755 -s "$RAIZ/ot-helper/build-linux/ot-helper" "$BIN/linux/ot-helper"
 
 if [ -z "${SEM_TESTES:-}" ]; then
@@ -65,11 +79,15 @@ fi
 
 echo "=== pacote"
 rm -rf "$PKG"
-# O ot-helper fica ao lado do executável real; /usr/bin/livraria é um link e
-# os.Executable resolve o link, então o programa acha o ot-helper sem PATH.
-install -d "$PKG/DEBIAN" "$PKG/usr/bin" "$PKG/usr/lib/$NOME" "$PKG/usr/share/doc/$NOME"
-install -m 755 "$BIN/linux/livraria" "$BIN/linux/ot-helper" "$PKG/usr/lib/$NOME/"
+# O ot-helper fica ao lado dos executáveis reais; /usr/bin/livraria e
+# /usr/bin/livraria-ot são links e os.Executable resolve o link, então o programa acha o ot-helper sem PATH.
+install -d "$PKG/DEBIAN" "$PKG/usr/bin" "$PKG/usr/lib/$NOME" "$PKG/usr/share/doc/$NOME" \
+  "$PKG/usr/share/applications" "$PKG/usr/share/icons/hicolor/scalable/apps"
+install -m 755 "$BIN/linux/livraria-ot" "$BIN/linux/livraria" "$BIN/linux/ot-helper" "$PKG/usr/lib/$NOME/"
+ln -s "../lib/$NOME/livraria-ot" "$PKG/usr/bin/livraria-ot"
 ln -s "../lib/$NOME/livraria" "$PKG/usr/bin/livraria"
+install -m 644 "$RAIZ/scripts/livraria-ot.desktop" "$PKG/usr/share/applications/"
+install -m 644 "$RAIZ/scripts/livraria-ot.svg" "$PKG/usr/share/icons/hicolor/scalable/apps/"
 install -m 644 "$RAIZ/scripts/LEIA-ME-cliente-linux.txt" "$PKG/usr/share/doc/$NOME/LEIA-ME"
 {
   echo "Livraria OT - programa local (TCC, Poli-USP 2026)"
@@ -82,13 +100,14 @@ install -m 644 "$RAIZ/scripts/LEIA-ME-cliente-linux.txt" "$PKG/usr/share/doc/$NO
 } > "$PKG/usr/share/doc/$NOME/copyright"
 chmod 644 "$PKG/usr/share/doc/$NOME/copyright"
 
-# Dependências do ot-helper calculadas pelo dpkg-shlibdeps (na prática, a libc).
-DEP=libc6
+# Dependências da janela (WebKitGTK, GTK 3) e do ot-helper (libc), calculadas
+# pelo dpkg-shlibdeps a partir das bibliotecas instaladas nesta máquina.
+DEP="libc6, libgtk-3-0t64, libwebkit2gtk-4.1-0"
 if command -v dpkg-shlibdeps > /dev/null; then
   T=$(mktemp -d)
   mkdir "$T/debian"
   printf 'Source: %s\n\nPackage: %s\nArchitecture: any\n' "$NOME" "$NOME" > "$T/debian/control"
-  D=$(cd "$T" && dpkg-shlibdeps -O "$PKG/usr/lib/$NOME/ot-helper" 2> /dev/null | sed -n 's/^shlibs:Depends=//p')
+  D=$(cd "$T" && env -u LD_LIBRARY_PATH dpkg-shlibdeps -O "$PKG/usr/lib/$NOME/livraria-ot" "$PKG/usr/lib/$NOME/ot-helper" 2> /dev/null | sed -n 's/^shlibs:Depends=//p')
   rm -rf "$T"
   [ -n "$D" ] && DEP=$D
 fi
@@ -103,16 +122,17 @@ Depends: $DEP
 Section: net
 Priority: optional
 Homepage: https://github.com/migs39/tcc
-Description: Livraria OT - programa local (linha de comando)
+Description: Livraria OT - programa local
  Cliente da Livraria OT, protótipo do TCC (Poli-USP 2026): a loja recebe o
  pagamento, mas não sabe quais livros você comprou, porque a escolha é
  protegida por Oblivious Transfer (libOTe, MR19).
  .
- Comando: livraria (sem argumentos, lista os comandos). Os dados ficam em ~/.config/livraria-ot.
+ Abra "Livraria OT" no menu de aplicativos (ou rode livraria-ot). A linha
+ de comando é livraria. Os dados ficam em ~/.config/livraria-ot.
 FIM
 
 chmod -R u=rwX,go=rX "$PKG"
-chmod 755 "$PKG/usr/lib/$NOME/livraria" "$PKG/usr/lib/$NOME/ot-helper"
+chmod 755 "$PKG/usr/lib/$NOME/"*
 dpkg-deb --root-owner-group -Zxz --build "$PKG" "$DEB"
 dpkg-deb --info "$DEB"
 sha256sum "$DEB"

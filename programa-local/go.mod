@@ -6,6 +6,7 @@ replace tcc/protocolo => ../protocolo
 
 require (
 	github.com/jchv/go-webview2 v0.0.0-20260205173254-56598839c808
+	github.com/webview/webview_go v0.0.0-20240831120633-6173450d4dd6
 	tcc/protocolo v0.0.0
 )
 

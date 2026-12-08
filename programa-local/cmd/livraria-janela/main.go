@@ -1,10 +1,15 @@
 // Comando livraria-janela: a interface gráfica do programa local (D-014),
-// para Windows. Usa as mesmas variáveis de ambiente do comando livraria e a
-// chave pública do catálogo e os endereços embutidos na compilação:
+// para Windows e Linux (D-016). Usa as mesmas variáveis de ambiente do comando
+// livraria e a chave pública do catálogo e os endereços embutidos na
+// compilação:
 //
 //	go build -ldflags "-H=windowsgui -X main.chavePacote=<hex> -X main.siteURL=https://... -X main.cdnURL=https://..." -o "Livraria OT.exe" ./cmd/livraria-janela
 //
-// O ot-helper.exe fica ao lado do executável.
+// No Linux, com WebKitGTK (cgo; ver scripts/build_deb.sh):
+//
+//	go build -tags webkit -ldflags "-X main.chavePacote=<hex> ..." -o livraria-ot ./cmd/livraria-janela
+//
+// O ot-helper fica ao lado do executável.
 package main
 
 import (
