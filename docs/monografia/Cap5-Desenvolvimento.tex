@@ -541,7 +541,8 @@ A avaliação seguiu as três questões da Fase 5 do método: eficácia, isto é
 atendimento aos requisitos; privacidade, isto é, a impossibilidade de o sistema
 web inferir a escolha do cliente; e desempenho. Ela foi feita em três níveis:
 testes automatizados de cada componente, uma bateria controlada de ponta a
-ponta com os três componentes em execução e medições de tempo e de vazão.
+ponta com os três componentes em execução e medições de tempo, de vazão e de
+tráfego de dados.
 
 \subsection{Testes automatizados}
 
@@ -671,9 +672,7 @@ As miniaturas de capa, de 200 por 300 pixels em JPEG, mediram de 1,6~KB (capa
 de cor lisa) a 19,8~KB (pior caso, imagem de ruído aleatório). Com mil livros,
 o pacote do catálogo fica abaixo de cerca de 20~MB. No catálogo de
 demonstração, com 12 livros e capas tipográficas geradas a partir do título e
-do autor, cada miniatura tem de 6 a 7~KB, e o pacote inteiro, 80~KB. A requisição do OT tem
-1.256 bytes para 19 OTs, e a resposta do \emph{sender}, 64 bytes, mais as
-cifras de Naor--Pinkas.
+do autor, cada miniatura tem de 6 a 7~KB, e o pacote inteiro, 80~KB.
 
 O custo de uma compra no sistema web foi medido com um grupo de 100 livros e
 N = 5. O tempo inclui o \emph{sender} do OT, as cifras de Naor--Pinkas, a
@@ -711,6 +710,66 @@ em contêiner; esse componente não foi medido separadamente. Na bateria
 controlada, a compra completa vista pelo cliente, de N = 2 livros num grupo de
 seis, incluindo o OT, os tokens, o download na CDN e a decifragem, levou
 252~ms, e a busca local, 80~ms.
+
+O tráfego de dados de uma compra foi medido gerando as mensagens reais do
+protocolo, com o binário auxiliar do libOTe compilado no Linux e as funções
+do módulo comum aos três componentes, e contando os bytes do corpo de cada
+mensagem, sem os cabeçalhos HTTP nem a camada de transporte cifrada. Os
+valores cegados e as assinaturas cegas têm sempre 384 bytes, o tamanho do
+módulo RSA de 3072 bits. Como conferência, o anexo de um e-mail real gravado
+pela demonstração, de uma compra com $n = 6$ e N = 2, tem 1.835 bytes, o mesmo
+valor medido. O programa de medição está no repositório do projeto
+(\texttt{protocolo/cmd/medir-trafego}). A \autoref{tab:trafego} resume os resultados, para os cenários
+da bateria controlada ($n = 6$, N = 2), da medição de desempenho ($n = 100$,
+N = 5), de um grupo maior ($n = 1000$) e do máximo de livros por compra
+(N = 50).
+
+\begin{table}[H]
+\centering
+\caption{Tráfego de dados de uma compra, em bytes}\label{tab:trafego}
+\footnotesize
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.19\textwidth}
+  >{\raggedleft\arraybackslash}X >{\raggedleft\arraybackslash}X
+  >{\raggedleft\arraybackslash}X >{\raggedleft\arraybackslash}X
+  >{\raggedleft\arraybackslash}X >{\raggedleft\arraybackslash}X@{}}
+\toprule
+\textbf{Grupo e quantidade} & \textbf{OTs base (N$\cdot\ell$)} &
+\textbf{Requisição do OT} & \textbf{Pedido ao sistema web} &
+\textbf{Resposta do sistema web} & \textbf{E-mail} &
+\textbf{Tokens enviados à CDN} \\
+\midrule
+$n = 6$, N = 2      &   6 &    416 &  1.708 &   1.869 &   3.477 &  1.198 \\
+$n = 100$, N = 1    &   7 &    480 &  1.277 &   5.488 &   8.427 &    599 \\
+$n = 100$, N = 5    &  35 &  2.288 &  5.749 &  26.356 &  36.983 &  2.995 \\
+$n = 1000$, N = 5   &  50 &  3.256 &  7.041 & 237.856 & 326.405 &  2.995 \\
+$n = 100$, N = 50   & 350 & 22.600 & 56.009 & 261.122 & 358.245 & 29.950 \\
+\bottomrule
+\end{tabularx}
+\fonte{Elaborado pelos autores.}
+\end{table}
+
+A requisição do OT tem $32 + 64 \cdot \text{N} \cdot \ell$ bytes, isto é, 64
+bytes por OT base, e a mensagem do \emph{sender} tem sempre 64 bytes. O pedido
+ao sistema web leva, além da requisição, os N valores cegados. A resposta do
+sistema web é dominada pelas N$\cdot n$ cifras de Naor--Pinkas, de 32 bytes
+cada, que ocupam 47 bytes no formato JSON por causa da codificação em base64 e
+dos separadores. Por isso o tráfego cresce com o produto entre a quantidade de
+livros comprados e o tamanho do grupo, e não só com a quantidade. O e-mail
+repete a resposta como anexo, codificado de novo em base64, e fica cerca de
+37\% maior, mais o texto fixo da mensagem. No download, cada token ocupa 599 bytes, e o livro cifrado tem
+28 bytes a mais que o original: 12 do \emph{nonce} e 16 da etiqueta do GCM. O
+reporte da CDN ao sistema web ocupa 30.128 bytes por lote de 50 tokens, cerca
+de 600 bytes por token. O pacote do catálogo não entra na conta de cada
+compra, porque é baixado uma vez por versão.
+
+O tamanho de todas essas mensagens depende apenas de $n$ e de N, e nunca dos
+livros escolhidos: a medição gerou requisições com escolhas diferentes e
+obteve o mesmo tamanho, o que confirma, para o tráfego, o teste de canal
+lateral da \autoref{tab:testes-auto}. No cenário da medição de desempenho, uma
+compra troca cerca de 32~KB com o sistema web; na vazão do RNF05, de 600
+compras por minuto, isso dá cerca de 19~MB por minuto, ou 2,6~Mbit/s, além do
+e-mail.
 
 \subsection{Avaliação dos requisitos não funcionais}
 

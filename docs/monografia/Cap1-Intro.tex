@@ -74,6 +74,21 @@ mas não consiga registrar históricos de compras, preferências ou interesses d
 usuário, assegurando assim um elevado nível de privacidade para os
 consumidores.
 
+Uma alternativa mais simples seria comprar numa loja tradicional por meio de
+uma rede privada virtual (\emph{Virtual Private Network} -- VPN), que esconde
+do site o endereço de rede do cliente. A VPN, porém, protege apenas o acesso: a
+loja continua sabendo o que foi comprado em cada pedido e só deixa de saber
+quem comprou se o pagamento também for anônimo. Pagar anonimamente é mais
+difícil do que acessar a rede anonimamente, porque os meios de pagamento
+usuais, como cartão, boleto e Pix, identificam o pagador. Além disso, a
+proteção da VPN depende de confiança: a empresa que a opera vê de onde parte
+cada conexão e a que site ela se destina, e a privacidade depende de ela não
+registrar nem repassar essas informações. Neste trabalho, a loja recebe o
+pagamento e sabe quem pagou, mas não sabe o que foi escolhido, e essa garantia
+decorre das propriedades matemáticas do OT, e não da confiança numa empresa.
+As duas abordagens são complementares: a VPN pode esconder quem acessa, e o OT
+esconde o que se compra.
+
 Os trabalhos de \citeonline{aiello2001}, \citeonline{camenisch2007} e
 \citeonline{camenisch2009} concentram-se nos protocolos e em suas provas de
 segurança. Este trabalho integra o OT a um fluxo de compra completo, com
