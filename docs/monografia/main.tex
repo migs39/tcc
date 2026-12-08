@@ -290,8 +290,8 @@
 % Folha de rosto
 % (o * indica que haverá a ficha bibliográfica)
 % ---
-% Sem * enquanto não houver a ficha catalográfica oficial (ver abaixo).
-\imprimirfolhaderosto
+% Com * porque a ficha catalográfica oficial (ficha.pdf) vai no verso.
+\imprimirfolhaderosto*
 % ---
 
 % ---
@@ -305,15 +305,12 @@
 % com o documento, salve-o como PDF no diretório do seu projeto e substitua todo
 % o conteúdo de implementação deste arquivo pelo comando abaixo:
 %
-%% TODO: utilizar a ficha catalográfica gerada em https://www.poli.usp.br/bibliotecas/servicos/catalogacao-na-publicacao
-% TODO: trocar este bloco pela ficha oficial gerada no site da biblioteca:
-% \begin{fichacatalografica}
-%     \includepdf{ficha.pdf}
-% \end{fichacatalografica}
+% Ficha oficial gerada em https://www.poli.usp.br/bibliotecas/servicos/catalogacao-na-publicacao
+\begin{fichacatalografica}
+    \includepdf{ficha.pdf}
+\end{fichacatalografica}
 
-% Ficha de exemplo do modelo, retirada da versão de entrega: a oficial é
-% gerada pela biblioteca da Poli. Quando houver o PDF, use o bloco com
-% \includepdf acima e volte o * em \imprimirfolhaderosto.
+% Ficha de exemplo do modelo, substituída pela oficial acima.
 % \begin{fichacatalografica}
 % 	\sffamily
 % 	\vspace*{\fill}					% Posição vertical
@@ -581,6 +578,7 @@
 % ---
 \begin{siglas}
   \item[AES] \emph{Advanced Encryption Standard}
+  \item[API] \emph{Application Programming Interface} (Interface de Programação de Aplicações)
   \item[CDN] \emph{Content Delivery Network} (Rede de Distribuição de Conteúdo)
   \item[GCM] \emph{Galois/Counter Mode}
   \item[GOT] \emph{Generalized Oblivious Transfer}
@@ -591,17 +589,21 @@
   \item[JSON] \emph{JavaScript Object Notation}
   \item[MPC] \emph{Secure Multi-Party Computation} (Computação Segura Multipartidária)
   \item[NIST] \emph{National Institute of Standards and Technology}
+  \item[OAEP] \emph{Optimal Asymmetric Encryption Padding}
   \item[OPRF] \emph{Oblivious Pseudorandom Function} (Função Pseudoaleatória Oblívia)
   \item[OT] \emph{Oblivious Transfer} (Transferência Inconsciente)
+  \item[PKCS] \emph{Public-Key Cryptography Standards}
   \item[PSS] \emph{Probabilistic Signature Scheme}
   \item[RF] Requisito Funcional
   \item[RFC] \emph{Request for Comments}
   \item[RNF] Requisito Não Funcional
   \item[RSA] Rivest--Shamir--Adleman
+  \item[RSAES] \emph{RSA Encryption Scheme}
   \item[SHA] \emph{Secure Hash Algorithm}
   \item[SMTP] \emph{Simple Mail Transfer Protocol}
   \item[SPA] \emph{Single-Page Application} (Aplicação de Página Única)
   \item[UC] Caso de Uso (\emph{Use Case})
+  \item[UTF] \emph{Unicode Transformation Format}
   \item[VPN] \emph{Virtual Private Network} (Rede Privada Virtual)
   \item[XOR] \emph{Exclusive OR} (Ou-exclusivo)
 \end{siglas}

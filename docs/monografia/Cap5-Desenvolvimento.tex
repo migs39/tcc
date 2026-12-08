@@ -25,6 +25,8 @@ requisição e a extração das chaves (RF11, RF14);
 (C3) execução no Windows, ambiente do programa local;
 (C4) maturidade e recomendação de uso pelos autores;
 (C5) aderência ao foco do trabalho, que é o uso de protocolos de OT.
+A \autoref{tab:comp-libs} compara as bibliotecas avaliadas segundo esses
+critérios.
 
 \begin{table}[H]
 \centering
@@ -58,7 +60,7 @@ Descartada (C3) \\
 circl, Simplest OT &
 Exige uma troca adicional: a requisição do receptor depende da mensagem inicial
 do \emph{sender} &
-API dividida em rodadas, favorável &
+API (\emph{Application Programming Interface}) dividida em rodadas, favorável &
 Sim &
 Apenas 1-out-of-2; pacote fora da versão mais recente do módulo &
 Descartada (C1, C4) \\
@@ -94,6 +96,9 @@ pseudoaleatória avaliada obliviamente, o que deslocaria o foco do trabalho.
 
 
 \subsection{Tecnologias do sistema web}
+
+A \autoref{tab:comp-stack} compara as tecnologias consideradas para o sistema
+web.
 
 \begin{table}[H]
 \centering
@@ -276,7 +281,9 @@ livros decifrados, e uma senha criaria outra forma de perder o acesso. A
 proteção recomendada é a cifragem de disco do sistema operacional.
 
 \item \textbf{Programa local:} em Go, com linha de comando e uma janela gráfica
-para Windows que usa o componente WebView2. A página da janela é embutida no
+para Windows, que usa o componente WebView2, e para Linux, que usa o
+WebKitGTK. As duas versões mostram a mesma página e chamam as mesmas funções
+do programa. A página da janela é embutida no
 executável e não acessa a rede: todas as operações passam pelo código do
 programa, que se conecta apenas ao sistema web e à CDN.
 
@@ -297,9 +304,10 @@ download a pedido do cliente.
 fontes servidas pelos próprios componentes, sem recursos de terceiros.
 
 \item \textbf{Distribuição e acesso externo:} o programa local é distribuído
-como um arquivo compactado, fora do sistema web, com os endereços públicos do
-sistema web e da CDN definidos na compilação e o \emph{runtime} do compilador
-C++ ao lado do binário do OT. Para a demonstração, o sistema web e a CDN são
+fora do sistema web, como um arquivo compactado para Windows e como um pacote
+\texttt{.deb} para Linux, com os endereços públicos do sistema web e da CDN
+definidos na compilação. No Windows, o \emph{runtime} do compilador C++ vai ao
+lado do binário do OT. Para a demonstração, o sistema web e a CDN são
 expostos à internet por um túnel em que a conexão cifrada termina no próprio
 servidor do projeto, de modo que o provedor do túnel não vê compras nem
 downloads. Um túnel que decifrasse o tráfego e atendesse o sistema web e a CDN
@@ -317,7 +325,8 @@ As alternativas a seguir são comparadas com o mesmo método da
 
 Critérios: utilidade do envio da resposta por e-mail (RF14) e do reenvio
 (RF15); recuperação de uma compra interrompida após o pagamento (RNF07);
-quantidade de código criptográfico próprio.
+quantidade de código criptográfico próprio. A \autoref{tab:comp-execucao}
+compara as formas de execução segundo esses critérios.
 
 \begin{table}[H]
 \centering
@@ -358,7 +367,9 @@ Descartada \\
 \subsubsection{Onde executa o receptor do OT}
 
 Critérios: natureza da privacidade da escolha (RF07), usabilidade, viabilidade
-técnica com a biblioteca escolhida e armazenamento da semente (RF11).
+técnica com a biblioteca escolhida e armazenamento da semente (RF11). A
+\autoref{tab:comp-receptor} compara os locais de execução segundo esses
+critérios.
 
 \begin{table}[H]
 \centering
@@ -408,10 +419,12 @@ Descartada \\
 
 \subsection{Estado da implementação}\label{sec:estado}
 
-Esta seção registra o estado final da implementação, em 23 de novembro de
+Esta seção registra o estado final da implementação, em 8 de dezembro de
 2026. Os três componentes estão implementados e o fluxo de compra roda de
 ponta a ponta, com todos os requisitos funcionais essenciais. O código está no
-repositório do projeto (\url{https://github.com/migs39/tcc}).
+repositório do projeto (\url{https://github.com/migs39/tcc}). A
+\autoref{tab:passos} resume os passos da implementação do sistema web e os
+requisitos atendidos em cada um.
 
 \begin{table}[H]
 \centering
@@ -522,8 +535,8 @@ para todos os visitantes.
 interface que permite trocá-lo por um real, o que exige conta de lojista. O
 e-mail é gravado em arquivo ou enviado por um servidor SMTP (\emph{Simple Mail
 Transfer Protocol}) configurável.
-\item \textbf{Janela gráfica:} existe apenas para Windows; nos demais sistemas
-fica a linha de comando.
+\item \textbf{Janela gráfica:} existe apenas para Windows e Linux; nos demais
+sistemas fica a linha de comando.
 \item \textbf{Divergência com a versão anterior da especificação:} o programa
 local acessa a rede, restrito ao sistema web e à CDN, enquanto a versão 2 o
 previa sem rede. A privacidade da escolha continua sendo garantia do protocolo,
@@ -585,7 +598,7 @@ aceito só em \emph{https}, com o resumo SHA-256 exibido na página. \\
 \addlinespace
 Sistema web: interface & 9 &
 Acesso restrito a administradores; recusa de requisições de outra origem e de
-formulários fora de UTF-8; fluxo do catálogo; página pública sem cookies,
+formulários fora de UTF-8 (\emph{Unicode Transformation Format}); fluxo do catálogo; página pública sem cookies,
 \emph{scripts} ou recursos de terceiros. \\
 \addlinespace
 Sistema web: compra & 8 &
