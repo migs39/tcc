@@ -65,8 +65,12 @@ PCX=$(mktemp -d)
 if ! ${PKG_CONFIG:-pkg-config} --exists webkit2gtk-4.0 2> /dev/null; then
   printf 'Name: webkit2gtk-4.0\nDescription: alias para webkit2gtk-4.1\nVersion: 2\nRequires: webkit2gtk-4.1\n' > "$PCX/webkit2gtk-4.0.pc"
 fi
+# RUNPATH=$ORIGIN: o webview_go procura o WebKit com dlopen pelo nome sem
+# versão (libwebkit2gtk-4.1.so), que só existe com o pacote -dev; sem ele, todo
+# Eval vira no-op e as respostas do Go nunca chegam à página. O pacote leva esse
+# nome como link ao lado do executável (ver abaixo).
 (cd "$RAIZ/programa-local" && PKG_CONFIG_PATH="$PCX${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}" CGO_ENABLED=1 \
-  go build -tags webkit -trimpath -ldflags "$FLAGS" -o "$BIN/linux/livraria-ot" ./cmd/livraria-janela)
+  go build -tags webkit -trimpath -ldflags "$FLAGS -extldflags '-Wl,-rpath,\$ORIGIN'" -o "$BIN/linux/livraria-ot" ./cmd/livraria-janela)
 rm -rf "$PCX"
 install -m 755 -s "$RAIZ/ot-helper/build-linux/ot-helper" "$BIN/linux/ot-helper"
 
@@ -86,6 +90,7 @@ install -d "$PKG/DEBIAN" "$PKG/usr/bin" "$PKG/usr/lib/$NOME" "$PKG/usr/share/doc
 install -m 755 "$BIN/linux/livraria-ot" "$BIN/linux/livraria" "$BIN/linux/ot-helper" "$PKG/usr/lib/$NOME/"
 ln -s "../lib/$NOME/livraria-ot" "$PKG/usr/bin/livraria-ot"
 ln -s "../lib/$NOME/livraria" "$PKG/usr/bin/livraria"
+ln -s "/usr/lib/$(gcc -print-multiarch)/libwebkit2gtk-4.1.so.0" "$PKG/usr/lib/$NOME/libwebkit2gtk-4.1.so"
 install -m 644 "$RAIZ/scripts/livraria-ot.desktop" "$PKG/usr/share/applications/"
 install -m 644 "$RAIZ/scripts/livraria-ot.svg" "$PKG/usr/share/icons/hicolor/scalable/apps/"
 install -m 644 "$RAIZ/scripts/LEIA-ME-cliente-linux.txt" "$PKG/usr/share/doc/$NOME/LEIA-ME"
@@ -132,7 +137,7 @@ Description: Livraria OT - programa local
 FIM
 
 chmod -R u=rwX,go=rX "$PKG"
-chmod 755 "$PKG/usr/lib/$NOME/"*
+chmod 755 "$PKG/usr/lib/$NOME/livraria-ot" "$PKG/usr/lib/$NOME/livraria" "$PKG/usr/lib/$NOME/ot-helper"
 dpkg-deb --root-owner-group -Zxz --build "$PKG" "$DEB"
 dpkg-deb --info "$DEB"
 sha256sum "$DEB"

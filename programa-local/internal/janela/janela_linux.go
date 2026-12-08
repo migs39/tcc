@@ -4,6 +4,11 @@
 // Windows, com WebKitGTK no lugar do WebView2 (github.com/webview/webview_go,
 // com cgo, compilada com -tags webkit). Como no Windows, a página fica
 // embutida, não acessa a rede e não há porta localhost (D-001, D-004, D-014).
+//
+// O Eval do webview_go procura o WebKit com dlopen("libwebkit2gtk-4.1.so"),
+// nome que só existe com o pacote -dev; sem ele, as respostas do Go nunca
+// chegam à página. O .deb resolve isso com RUNPATH=$ORIGIN e um link com esse
+// nome ao lado do executável (scripts/build_deb.sh).
 package janela
 
 import (
