@@ -9,6 +9,8 @@ set OK=0
 set FALHAS=0
 set TS=C:\Program Files\Tailscale\tailscale.exe
 set REL=https://github.com/migs39/tcc/releases/latest/download/LivrariaOT-cliente.zip
+set DEB=livraria-ot_1.2_amd64.deb
+set RELDEB=https://github.com/migs39/tcc/releases/latest/download/%DEB%
 set TMPV=%TEMP%\verificar_demo
 if not exist "%TMPV%" mkdir "%TMPV%"
 set PSC=powershell -NoProfile -Command "$ProgressPreference='SilentlyContinue'; $ErrorActionPreference='Stop';
@@ -34,6 +36,10 @@ echo -- Programa local publicado (D-015)
 call :resultado "SHA-256 do Release igual ao da pagina do site"
 %PSC% if ((Get-FileHash '%TMPV%\release.zip').Hash -eq (Get-FileHash '%RAIZ%\bin\LivrariaOT-cliente.zip').Hash) { exit 0 } else { exit 1 }" >nul 2>&1
 call :resultado "Release igual ao bin\LivrariaOT-cliente.zip"
+%PSC% Invoke-WebRequest -UseBasicParsing '%RELDEB%' -OutFile '%TMPV%\release.deb'; $r=(Get-FileHash '%TMPV%\release.deb').Hash; $p=(Invoke-WebRequest -UseBasicParsing http://localhost:8080/).Content; if ($p -match $r) { exit 0 } else { exit 1 }" >nul 2>&1
+call :resultado "SHA-256 do .deb de Linux no Release igual ao da pagina"
+%PSC% if ((Get-FileHash '%TMPV%\release.deb').Hash -eq (Get-FileHash '%RAIZ%\bin\%DEB%').Hash) { exit 0 } else { exit 1 }" >nul 2>&1
+call :resultado "Release igual ao bin\%DEB%"
 
 echo.
 echo -- Acesso publico (Tailscale Funnel)

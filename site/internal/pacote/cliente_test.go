@@ -31,9 +31,13 @@ func TestPaginaComDownload(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	render := func(c Cliente) string {
+	render := func(c Cliente, linux ...Cliente) string {
+		d := dadosInicio{Cliente: c}
+		if len(linux) > 0 {
+			d.ClienteLinux = linux[0]
+		}
 		rec := httptest.NewRecorder()
-		if err := tpl.Renderizar(rec, 200, "inicio", dadosInicio{Cliente: c}); err != nil {
+		if err := tpl.Renderizar(rec, 200, "inicio", d); err != nil {
 			t.Fatal(err)
 		}
 		return rec.Body.String()
@@ -43,6 +47,15 @@ func TestPaginaComDownload(t *testing.T) {
 	if !strings.Contains(p, `href="https://github.com/migs39/tcc/releases/latest/download/LivrariaOT-cliente.zip"`) ||
 		!strings.Contains(p, sha) || strings.Contains(p, "lp-desativado") {
 		t.Fatal("página não mostra o link do Release e o hash")
+	}
+	if strings.Contains(p, "Baixar para Linux") {
+		t.Fatal("link de Linux sem configuração")
+	}
+	shaL := strings.Repeat("a1", 32)
+	urlL := "https://github.com/migs39/tcc/releases/latest/download/livraria-ot_1.2_amd64.deb"
+	p = render(NovoCliente("https://github.com/migs39/tcc/releases/latest/download/LivrariaOT-cliente.zip", sha), NovoCliente(urlL, shaL))
+	if !strings.Contains(p, `href="`+urlL+`"`) || !strings.Contains(p, shaL) || !strings.Contains(p, "Baixar para Linux") {
+		t.Fatal("página não mostra o link do .deb e o hash")
 	}
 	if p := render(Cliente{}); !strings.Contains(p, "lp-desativado") || strings.Contains(p, "Baixar para Windows") {
 		t.Fatal("sem configuração, o download deveria aparecer indisponível")

@@ -38,7 +38,7 @@ h1.titulo { margin: 0 0 18px; font-size: 28px; }
 .grupo-topo { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; margin-bottom: 14px; }
 .grupo-topo h2 { margin: 0; font-size: 22px; }
 .grupo-topo .dica { margin-left: auto; }
-.grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 16px; }
+.grade { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); }
 
 .livro { all: unset; display: flex; flex-direction: column; gap: 8px; cursor: pointer; min-width: 0; }
 .livro:hover, .livro:focus { background: none; color: inherit; }
@@ -93,6 +93,46 @@ h1.titulo { margin: 0 0 18px; font-size: 28px; }
 .passos li.feito::before { content: "✓ "; }
 .passos li.agora::before { content: "› "; }
 .passos li:not(.feito):not(.agora)::before { content: "· "; }
+
+/* Biblioteca */
+.capa .progresso { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: rgba(5, 7, 10, .6); }
+.capa .progresso span { display: block; height: 100%; background: var(--acento); }
+.livro .lido { font-size: 11px; color: var(--acento); }
+
+/* Leitor: tudo local, o texto vem da biblioteca deste computador */
+.leitor { position: fixed; inset: 0; z-index: 15; display: none; flex-direction: column; background: var(--fundo); --l-fundo: #0b0f14; --l-texto: #d6e4dc; --l-suave: #8ea39a; --l-tam: 18px; --l-fonte: var(--titulo); }
+.leitor.visivel { display: flex; }
+.leitor.papel { --l-fundo: #f3ead6; --l-texto: #2b2620; --l-suave: #7a6e5c; }
+.leitor.serifa { --l-fonte: Georgia, "Iowan Old Style", "Palatino Linotype", serif; }
+.leitor-topo { flex: none; display: flex; align-items: center; gap: 16px; padding: 12px 20px; background: var(--lateral); border-bottom: 1px solid var(--linha); }
+.leitor-id { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.leitor-id strong { font: 700 17px var(--titulo); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.leitor-id span { font-size: 12px; color: var(--suave); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.leitor-ctl { display: flex; gap: 6px; align-items: center; }
+.leitor-ctl button { min-height: 36px; padding: 0 12px; font-size: 13px; }
+.leitor-ctl button[aria-pressed="true"] { background: var(--acento-fundo); }
+.leitor-palco { flex: 1; min-height: 0; position: relative; padding: 36px 6vw 28px; background: var(--l-fundo); transition: background .25s; cursor: default; }
+.leitor-texto { height: 100%; overflow: hidden; }
+/* As colunas transbordam para a direita; virar a página é deslocar o bloco. */
+.leitor-cols { height: 100%; column-width: 30em; column-gap: 80px; column-fill: auto; color: var(--l-texto); font: 400 var(--l-tam)/1.7 var(--l-fonte); hyphens: auto; text-align: justify; }
+.leitor-cols p { margin: 0 0 .9em; text-indent: 1.4em; }
+.leitor-cols p.verso { text-indent: 0; text-align: left; margin-bottom: 1.1em; }
+.leitor-cols p.abertura { text-indent: 0; font-family: var(--titulo); font-size: 1.6em; font-weight: 700; line-height: 1.2; color: var(--l-texto); text-align: left; }
+.leitor-cols h2 { break-before: column; margin: 0 0 1.2em; padding-top: .4em; font: 700 1.15em/1.3 var(--titulo); letter-spacing: .02em; color: var(--l-texto); text-align: left; }
+.leitor-cols h2::before { content: ""; display: block; width: 36px; height: 3px; margin-bottom: .8em; background: var(--acento); }
+.leitor-cols > :first-child { break-before: auto; }
+/* Metade esquerda volta, metade direita avança: alvos grandes. */
+.leitor-seta { position: absolute; top: 0; bottom: 0; width: 50%; border: 0; background: none; padding: 0; color: var(--l-suave); opacity: .35; display: flex; align-items: center; font-size: 40px; cursor: pointer; border-radius: 0; min-height: 0; }
+.leitor-seta:hover { opacity: .9; background: none; color: var(--acento); }
+.leitor-seta:focus-visible { outline: none; }
+.leitor-seta.ant { left: 0; justify-content: flex-start; padding-left: 12px; }
+.leitor-seta.prox { right: 0; justify-content: flex-end; padding-right: 12px; }
+.leitor-seta[disabled] { visibility: hidden; }
+.leitor-rodape { flex: none; display: flex; align-items: center; gap: 16px; padding: 10px 20px; background: var(--lateral); border-top: 1px solid var(--linha); font-size: 12px; color: var(--suave); }
+.leitor-rodape #lCap { flex: 0 1 34%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.leitor-barra { flex: 1; height: 6px; background: var(--painel); border: 1px solid var(--linha); border-radius: 999px; overflow: hidden; cursor: pointer; }
+.leitor-barra span { display: block; height: 100%; width: 0; background: var(--acento); transition: width .15s; }
+.leitor-rodape #lPag { flex: none; min-width: 120px; text-align: right; font-variant-numeric: tabular-nums; }
 </style>
 </head>
 <body>
@@ -137,6 +177,26 @@ h1.titulo { margin: 0 0 18px; font-size: 28px; }
   </div>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="leitor" id="leitor" role="dialog" aria-modal="true" aria-labelledby="lTitulo">
+  <header class="leitor-topo">
+    <button type="button" class="secundario" id="lVoltar"><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>Biblioteca</button>
+    <div class="leitor-id"><strong id="lTitulo"></strong><span id="lAutor"></span></div>
+    <div class="leitor-ctl">
+      <button type="button" class="secundario" id="lMenos" title="Diminuir a letra">A−</button>
+      <button type="button" class="secundario" id="lMais" title="Aumentar a letra">A+</button>
+      <button type="button" class="secundario" id="lFonte" aria-pressed="false" title="Fonte com serifa">Serifa</button>
+      <button type="button" class="secundario" id="lModo" aria-pressed="false" title="Fundo claro, como papel">Papel</button>
+      <button type="button" class="secundario" id="lSistema" title="Abrir o arquivo no programa padrão">Abrir no sistema</button>
+    </div>
+  </header>
+  <div class="leitor-palco" id="lPalco">
+    <article class="leitor-texto" id="lTexto" lang="pt"><div class="leitor-cols" id="lCols"></div></article>
+    <button type="button" class="leitor-seta ant" id="lAnt" aria-label="Página anterior">‹</button>
+    <button type="button" class="leitor-seta prox" id="lProx" aria-label="Próxima página">›</button>
+  </div>
+  <footer class="leitor-rodape"><span id="lCap"></span><div class="leitor-barra" id="lBarra" title="Ir para um ponto do livro"><span id="lProg"></span></div><span id="lPag"></span></footer>
+</div>
+
 
 <script>
 "use strict";
@@ -374,18 +434,181 @@ function telaCompras() {
 }
 
 // ---- biblioteca ----------------------------------------------------------
+function livrosBiblioteca() {
+  const livros = [];
+  for (const c of estado.compras) c.baixados.forEach((arq, i) => {
+    if (!arq) return;
+    const l = estado.cat && estado.cat.livros.find((x) => x.id === c.livros[i]);
+    livros.push({ id: c.livros[i], titulo: c.titulos[i], autor: l ? l.autor : "", ano: l ? l.ano : 0, capa: l ? l.capa : "", arq });
+  });
+  return livros;
+}
+function lido(arq) { try { return Number(localStorage.getItem("leitor:" + arq)) || 0; } catch (_) { return 0; } }
 function telaBiblioteca() {
   const t = $("#tela");
-  const livros = [];
-  for (const c of estado.compras) c.baixados.forEach((arq, i) => arq && livros.push({ titulo: c.titulos[i], arq }));
+  const livros = livrosBiblioteca();
+  const cartoes = livros.map((l, i) => {
+    const p = lido(l.arq);
+    const capa = l.capa ? `<img src="${l.capa}" alt="">` : `<span class="t">${esc(l.titulo)}</span><span class="h">${hash(l.id)}</span>`;
+    return `<button type="button" class="livro" data-ler="${i}" title="Ler ${esc(l.titulo)}">
+      <span class="capa">${capa}${p > 0 ? `<span class="progresso"><span style="width:${Math.round(p * 100)}%"></span></span>` : ""}</span>
+      <span class="nome">${esc(l.titulo)}</span><span class="autor">${esc(l.autor)}${l.ano ? " · " + l.ano : ""}</span>
+      ${p > 0 ? `<span class="lido">${p >= 0.995 ? "lido" : Math.round(p * 100) + "% lido"}</span>` : ""}</button>`;
+  }).join("");
   t.innerHTML = `<div class="barra" style="justify-content: space-between"><h1 class="titulo" style="margin: 0">Biblioteca</h1>
       <button type="button" class="secundario" id="abrirPasta">Abrir a pasta</button></div>
-    <p class="dica" style="margin: 0 0 18px">Livros decifrados neste computador. A chave de cada um nunca saiu daqui.</p>
-    <div class="lista">${livros.map((l, i) => `<div class="item"><div class="corpo"><strong>${esc(l.titulo)}</strong><span class="meta">${esc(l.arq)}</span></div>
-      <div class="botoes"><button type="button" data-abrir="${i}">Abrir</button></div></div>`).join("") || `<div class="vazio">Nenhum livro ainda. Compre no catálogo.</div>`}</div>`;
+    <p class="dica" style="margin: 0 0 18px">Livros decifrados neste computador. A chave de cada um nunca saiu daqui, e a leitura também não sai.</p>
+    ${livros.length ? `<div class="grade">${cartoes}</div>` : `<div class="vazio">Nenhum livro ainda. Compre no catálogo.</div>`}`;
   $("#abrirPasta").onclick = () => api("abrirPasta").catch((e) => aviso(e.message, "erro"));
-  t.querySelectorAll("[data-abrir]").forEach((b) => (b.onclick = () => api("abrir", livros[Number(b.dataset.abrir)].arq).catch((e) => aviso(e.message, "erro"))));
+  t.querySelectorAll("[data-ler]").forEach((b) => (b.onclick = () => abrirLeitor(livros[Number(b.dataset.ler)])));
 }
+
+// ---- leitor --------------------------------------------------------------
+// O texto vem da biblioteca local (api "ler"); a página continua sem rede.
+// O livro é dividido em trechos de ~30 mil caracteres, e só o trecho atual é
+// diagramado em colunas: abrir e virar a página ficam instantâneos mesmo em
+// livros de 1 MB. O progresso conta caracteres no livro inteiro.
+const leitor = { livro: null, trechos: [], inicio: [], totalChars: 1, t: 0, pag: 0, paginas: 1, titulos: [] };
+const prefs = (() => { try { return JSON.parse(localStorage.getItem("leitor:prefs")) || {}; } catch (_) { return {}; } })();
+prefs.tam = prefs.tam || 18;
+function salvarPrefs() { try { localStorage.setItem("leitor:prefs", JSON.stringify(prefs)); } catch (_) {} }
+function aplicarPrefs() {
+  const l = $("#leitor");
+  l.style.setProperty("--l-tam", prefs.tam + "px");
+  l.classList.toggle("serifa", !!prefs.serifa);
+  l.classList.toggle("papel", !!prefs.papel);
+  $("#lFonte").setAttribute("aria-pressed", !!prefs.serifa);
+  $("#lModo").setAttribute("aria-pressed", !!prefs.papel);
+}
+const CAPITULO = /^(cap[ií]tulo|parte|livro|canto|ato|cena|pr[oó]logo|ep[ií]logo|introdu[cç][aã]o|pref[aá]cio|nota)\b|^[IVXLC]+\.?$|^\d+\.?$/i;
+// Converte o texto em blocos HTML e os agrupa em trechos.
+function trechosLivro(texto) {
+  const blocos = texto.split(/\n\s*\n/).filter((b) => b.trim());
+  const trechos = [];
+  let atual = { html: "", chars: 0, titulo: "" };
+  const fechar = () => { if (atual.html) trechos.push(atual); atual = { html: "", chars: 0, titulo: "" }; };
+  blocos.forEach((b, i) => {
+    const linhas = b.split("\n").map((x) => x.trim()).filter(Boolean);
+    const um = linhas.join(" ");
+    let h;
+    const curto = linhas.length === 1 && um.length <= 60;
+    const maiusc = um === um.toUpperCase() && /[A-ZÀ-Ú]/.test(um);
+    if (i === 0 && linhas.length <= 2 && um.length < 90) h = `<p class="abertura">${esc(um)}</p>`;
+    else if (curto && (CAPITULO.test(um) || maiusc)) {
+      if (atual.chars > 6000) fechar();
+      h = `<h2>${esc(um)}</h2>`;
+      if (!atual.titulo) atual.titulo = um;
+    } else {
+      const media = linhas.reduce((s, x) => s + x.length, 0) / linhas.length;
+      h = linhas.length >= 2 && media < 52 ? `<p class="verso">${linhas.map(esc).join("<br>")}</p>` : `<p>${esc(um)}</p>`;
+    }
+    atual.html += h; atual.chars += um.length + 1;
+    if (atual.chars > 30000) fechar();
+  });
+  fechar();
+  // capítulo vigente no começo de cada trecho, para o rodapé
+  let cap = "";
+  trechos.forEach((t) => { t.capInicio = cap; const m = t.html.match(/<h2>([^<]*)<\/h2>(?![\s\S]*<h2>)/); if (m) cap = m[1]; });
+  return trechos;
+}
+async function abrirLeitor(livro) {
+  let texto;
+  try { texto = await api("ler", livro.arq); } catch (e) { aviso(e.message, "erro"); return; }
+  leitor.livro = livro;
+  leitor.trechos = trechosLivro(texto);
+  leitor.inicio = []; let soma = 0;
+  for (const t of leitor.trechos) { leitor.inicio.push(soma); soma += t.chars; }
+  leitor.totalChars = Math.max(1, soma);
+  $("#lTitulo").textContent = livro.titulo;
+  $("#lAutor").textContent = [livro.autor, livro.ano].filter(Boolean).join(" · ");
+  aplicarPrefs();
+  $("#leitor").classList.add("visivel");
+  await document.fonts.ready;
+  irFracao(lido(livro.arq));
+  $("#lProx").focus();
+}
+function passo() { const c = $("#lCols"); return c.getBoundingClientRect().width + parseFloat(getComputedStyle(c).columnGap || 0); }
+// Diagrama o trecho t e conta as páginas dele.
+function carregarTrecho(t) {
+  const c = $("#lCols");
+  leitor.t = t;
+  c.style.transform = "none";
+  c.innerHTML = leitor.trechos[t].html;
+  const p = passo(), base = c.getBoundingClientRect().left, fim = c.lastElementChild;
+  leitor.paginas = fim ? Math.max(1, Math.ceil((fim.getBoundingClientRect().right - base - 1) / p)) : 1;
+  leitor.titulos = [...c.querySelectorAll("h2")].map((h) => ({ x: h.getBoundingClientRect().left - base, nome: h.textContent }));
+}
+function fracaoAtual() {
+  const tr = leitor.trechos[leitor.t];
+  const dentro = leitor.paginas > 1 ? leitor.pag / leitor.paginas : 0;
+  return Math.min(1, (leitor.inicio[leitor.t] + dentro * tr.chars) / leitor.totalChars);
+}
+function irFracao(f) {
+  const alvo = Math.max(0, Math.min(1, f || 0)) * leitor.totalChars;
+  let t = 0;
+  while (t + 1 < leitor.trechos.length && leitor.inicio[t + 1] <= alvo) t++;
+  carregarTrecho(t);
+  const dentro = (alvo - leitor.inicio[t]) / leitor.trechos[t].chars;
+  mostrar(Math.min(leitor.paginas - 1, Math.floor(dentro * leitor.paginas)));
+}
+function mostrar(pag) {
+  const c = $("#lCols");
+  leitor.pag = pag;
+  c.style.transform = `translateX(${-pag * passo()}px)`;
+  const f = fracaoAtual();
+  const fim = leitor.t === leitor.trechos.length - 1 && pag === leitor.paginas - 1;
+  $("#lProg").style.width = (fim ? 100 : f * 100).toFixed(1) + "%";
+  $("#lPag").textContent = `${fim ? 100 : Math.floor(f * 100)}% lido`;
+  let cap = leitor.trechos[leitor.t].capInicio;
+  for (const h of leitor.titulos) if (h.x < (pag + 1) * passo() - 1) cap = h.nome;
+  $("#lCap").textContent = cap;
+  $("#lAnt").disabled = leitor.t === 0 && pag === 0;
+  $("#lProx").disabled = fim;
+  try { localStorage.setItem("leitor:" + leitor.livro.arq, String(fim ? 1 : f)); } catch (_) {}
+}
+function virar(d) {
+  if (!leitor.livro) return;
+  const n = leitor.pag + d;
+  if (n >= 0 && n < leitor.paginas) return mostrar(n);
+  if (d > 0 && leitor.t + 1 < leitor.trechos.length) { carregarTrecho(leitor.t + 1); mostrar(0); }
+  else if (d < 0 && leitor.t > 0) { carregarTrecho(leitor.t - 1); mostrar(leitor.paginas - 1); }
+}
+function fecharLeitor() {
+  $("#leitor").classList.remove("visivel");
+  $("#lCols").innerHTML = "";
+  leitor.livro = null;
+  if (estado.tela === "biblioteca") desenhar();
+}
+function reflow(muda) { const f = fracaoAtual(); muda(); aplicarPrefs(); salvarPrefs(); irFracao(f); }
+$("#lVoltar").onclick = fecharLeitor;
+$("#lAnt").onclick = () => virar(-1);
+$("#lProx").onclick = () => virar(1);
+$("#lMais").onclick = () => reflow(() => (prefs.tam = Math.min(26, prefs.tam + 1)));
+$("#lMenos").onclick = () => reflow(() => (prefs.tam = Math.max(14, prefs.tam - 1)));
+$("#lFonte").onclick = () => reflow(() => (prefs.serifa = !prefs.serifa));
+$("#lModo").onclick = () => { prefs.papel = !prefs.papel; aplicarPrefs(); salvarPrefs(); };
+$("#lSistema").onclick = () => leitor.livro && api("abrir", leitor.livro.arq).catch((e) => aviso(e.message, "erro"));
+$("#lBarra").onclick = (e) => { const r = e.currentTarget.getBoundingClientRect(); irFracao((e.clientX - r.left) / r.width); };
+// Roda do mouse/touchpad: acumula o deslocamento e vira no máximo uma página a cada 150 ms.
+let rodaAcum = 0, rodaT = 0;
+$("#lPalco").addEventListener("wheel", (e) => {
+  if (!leitor.livro) return;
+  e.preventDefault();
+  rodaAcum += Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+  const agora = performance.now();
+  if (Math.abs(rodaAcum) >= 40 && agora - rodaT > 150) { virar(rodaAcum > 0 ? 1 : -1); rodaAcum = 0; rodaT = agora; }
+}, { passive: false });
+document.addEventListener("keydown", (e) => {
+  if (!leitor.livro) return;
+  const k = e.key;
+  if (k === "Escape") fecharLeitor();
+  else if (["ArrowRight", "ArrowDown", "PageDown", " ", "Enter"].includes(k)) { e.preventDefault(); virar(1); }
+  else if (["ArrowLeft", "ArrowUp", "PageUp", "Backspace"].includes(k)) { e.preventDefault(); virar(-1); }
+  else if (k === "Home") irFracao(0);
+  else if (k === "End") irFracao(1);
+});
+let reflowT;
+window.addEventListener("resize", () => { if (!leitor.livro) return; clearTimeout(reflowT); const f = fracaoAtual(); reflowT = setTimeout(() => irFracao(f), 120); });
 
 // ---- início --------------------------------------------------------------
 (async () => {

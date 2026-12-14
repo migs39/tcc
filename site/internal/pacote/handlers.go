@@ -20,6 +20,8 @@ type Handlers struct {
 	// (D-004): a página só aponta para um lugar público e igual para todos (o
 	// Release do repositório) e mostra o SHA-256 para conferência.
 	Cliente Cliente
+	// ClienteLinux é o pacote .deb para Linux, no mesmo Release (D-015).
+	ClienteLinux Cliente
 }
 
 // Cliente é o link de download do programa local e o SHA-256 do arquivo.
@@ -61,12 +63,13 @@ type dadosInicio struct {
 	SHA256         string
 	ChavePublica   string
 	Cliente        Cliente
+	ClienteLinux   Cliente
 }
 
 // inicio é a página pública: o que a loja promete, como funciona e os dados
 // para conferir que todos recebem o mesmo catálogo.
 func (h *Handlers) inicio(w http.ResponseWriter, r *http.Request) {
-	d := dadosInicio{ChavePublica: hex.EncodeToString(h.svc.ChavePublica()), Cliente: h.Cliente}
+	d := dadosInicio{ChavePublica: hex.EncodeToString(h.svc.ChavePublica()), Cliente: h.Cliente, ClienteLinux: h.ClienteLinux}
 	if p, err := h.svc.Atual(r.Context()); err != nil {
 		h.log.Error("gerando pacote para a página inicial", "erro", err)
 	} else {

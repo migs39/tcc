@@ -14,6 +14,10 @@ rem Download do programa local: o site so aponta para o Release do GitHub (D-004
 rem e mostra o SHA-256 do zip, que precisa ser o mesmo arquivo publicado la.
 set CLIENTE_URL=https://github.com/migs39/tcc/releases/latest/download/LivrariaOT-cliente.zip
 if exist "%RAIZ%\bin\LivrariaOT-cliente.zip" for /f %%H in ('powershell -NoProfile -Command "(Get-FileHash '%RAIZ%\bin\LivrariaOT-cliente.zip').Hash"') do set CLIENTE_SHA256=%%H
+rem Pacote .deb de Linux (D-016), no mesmo Release; copia em bin\ para o hash.
+set DEB=livraria-ot_1.2_amd64.deb
+set CLIENTE_LINUX_URL=https://github.com/migs39/tcc/releases/latest/download/%DEB%
+if exist "%RAIZ%\bin\%DEB%" for /f %%H in ('powershell -NoProfile -Command "(Get-FileHash '%RAIZ%\bin\%DEB%').Hash"') do set CLIENTE_LINUX_SHA256=%%H
 cd /d "%RAIZ%"
 rem Docker Desktop fechado: abre e espera ate 2 min pelo motor do Docker.
 docker info >nul 2>&1

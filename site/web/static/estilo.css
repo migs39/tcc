@@ -91,8 +91,16 @@ img.capa { max-width: 160px; border: 1px solid var(--linha); border-radius: var(
 .lp-download { display: flex; justify-content: space-between; align-items: center; gap: 24px; flex-wrap: wrap; background: var(--janela); border: 1px solid var(--acento); border-radius: var(--raio); padding: 32px 36px; margin-top: 8px; }
 .lp-download h2 { margin: 0 0 6px; }
 .lp-download p { margin: 0; color: var(--suave); }
-.lp-download-acao { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; max-width: 520px; }
+.lp-download-acao { display: flex; flex-direction: column; align-items: flex-end; gap: 12px; max-width: 640px; }
 .lp-download-acao .lp-nota { text-align: right; }
+/* Com os dois sistemas, a seção fica centralizada e os downloads lado a lado. */
+.lp-download:has(.lp-opcoes) { flex-direction: column; align-items: center; text-align: center; }
+.lp-download:has(.lp-opcoes) .lp-download-acao { align-items: center; max-width: 680px; }
+.lp-download:has(.lp-opcoes) .lp-nota { text-align: center; }
+.lp-opcoes { display: flex; gap: 24px; flex-wrap: wrap; justify-content: center; }
+.lp-opcao { display: flex; flex-direction: column; align-items: center; gap: 6px; flex: 1 1 240px; max-width: 300px; }
+.lp-opcao .botao { align-self: stretch; text-align: center; justify-content: center; }
+.lp-opcao .lp-hash { text-align: center; }
 .lp-hash { font-size: 12px; color: var(--suave); word-break: break-all; text-align: right; }
 .lp-desativado, .lp-desativado:hover { border-color: var(--linha-forte); background: var(--painel); color: var(--suave); cursor: not-allowed; }
 

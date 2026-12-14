@@ -22,6 +22,17 @@ func TestPaginaSemRecursosExternos(t *testing.T) {
 	}
 }
 
+// O leitor mostra só a obra: sem o cabeçalho e o rodapé do Project Gutenberg.
+func TestTextoLeitura(t *testing.T) {
+	g := "\ufeffThe Project Gutenberg eBook of X\r\nlicença\r\n*** START OF THE PROJECT GUTENBERG EBOOK X ***\r\n\r\nCapítulo I\r\n\r\nEra uma vez.\r\n*** END OF THE PROJECT GUTENBERG EBOOK X ***\r\nmais licença\r\n"
+	if got := TextoLeitura(g); got != "Capítulo I\n\nEra uma vez." {
+		t.Fatalf("texto: %q", got)
+	}
+	if got := TextoLeitura("Senhora\n\nTexto livre.\n"); got != "Senhora\n\nTexto livre." {
+		t.Fatalf("texto sem marcas: %q", got)
+	}
+}
+
 func TestDespacharValida(t *testing.T) {
 	a := &API{}
 	if _, err := a.Despachar(context.Background(), "naoexiste", nil); err == nil {

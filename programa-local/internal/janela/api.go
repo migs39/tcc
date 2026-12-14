@@ -82,6 +82,12 @@ func (a *API) Despachar(ctx context.Context, metodo string, args json.RawMessage
 			return nil, err
 		}
 		return nil, a.Abrir(caminho)
+	case "ler":
+		var caminho string
+		if err := arg(0, &caminho); err != nil {
+			return nil, err
+		}
+		return a.Ler(caminho)
 	case "abrirPasta":
 		os.MkdirAll(a.c.Biblioteca(), 0o700)
 		return nil, abrirNoSistema(a.c.Biblioteca())
@@ -311,10 +317,61 @@ func (a *API) Recuperar(ctx context.Context, conteudo string) (CompraJanela, err
 
 // Abrir só abre arquivos da biblioteca.
 func (a *API) Abrir(caminho string) error {
+	alvo, err := a.naBiblioteca(caminho)
+	if err != nil {
+		return err
+	}
+	return abrirNoSistema(alvo)
+}
+
+// naBiblioteca aceita só caminhos dentro da pasta da biblioteca.
+func (a *API) naBiblioteca(caminho string) (string, error) {
 	bib, _ := filepath.Abs(a.c.Biblioteca())
 	alvo, err := filepath.Abs(caminho)
 	if err != nil || !strings.HasPrefix(alvo, bib+string(filepath.Separator)) {
-		return errors.New("arquivo fora da biblioteca")
+		return "", errors.New("arquivo fora da biblioteca")
 	}
-	return abrirNoSistema(alvo)
+	return alvo, nil
+}
+
+// tamanhoMaximoLeitura limita o que o leitor carrega de uma vez.
+const tamanhoMaximoLeitura = 16 << 20
+
+// Ler devolve o texto de um livro decifrado da biblioteca para o leitor da
+// janela. Tudo fica neste computador: o arquivo já está em claro na
+// biblioteca e nada sai daqui.
+func (a *API) Ler(caminho string) (string, error) {
+	alvo, err := a.naBiblioteca(caminho)
+	if err != nil {
+		return "", err
+	}
+	info, err := os.Stat(alvo)
+	if err != nil {
+		return "", errors.New("livro não encontrado na biblioteca")
+	}
+	if info.Size() > tamanhoMaximoLeitura {
+		return "", errors.New("livro grande demais para o leitor; use Abrir no sistema")
+	}
+	d, err := os.ReadFile(alvo)
+	if err != nil {
+		return "", err
+	}
+	return TextoLeitura(string(d)), nil
+}
+
+// TextoLeitura prepara o texto para o leitor: normaliza as quebras de linha e
+// tira o cabeçalho e o rodapé de licença do Project Gutenberg, quando houver
+// (o arquivo na biblioteca continua completo).
+func TextoLeitura(s string) string {
+	s = strings.TrimPrefix(s, "\ufeff")
+	s = strings.ReplaceAll(s, "\r\n", "\n")
+	if i := strings.Index(s, "*** START OF"); i >= 0 {
+		if j := strings.Index(s[i:], "\n"); j >= 0 {
+			s = s[i+j+1:]
+		}
+	}
+	if i := strings.Index(s, "*** END OF"); i >= 0 {
+		s = s[:i]
+	}
+	return strings.TrimSpace(s)
 }

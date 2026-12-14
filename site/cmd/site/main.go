@@ -16,6 +16,7 @@
 //	              envio real de e-mail (D-014)
 //	CLIENTE_URL, CLIENTE_SHA256  download do programa local (Release do
 //	              repositório, fora deste site: D-004) e o hash mostrado na página
+//	CLIENTE_LINUX_URL, CLIENTE_LINUX_SHA256  o mesmo para o pacote .deb de Linux
 //	TARIFA_TOKEN_CENTAVOS  remuneração da CDN por token (padrão: 50, D-014)
 package main
 
@@ -108,6 +109,7 @@ func rodar(log *slog.Logger) error {
 	hCompra := compra.NovosHandlers(svcCompra, hAdmin, segredoCDN, tpl, log)
 	hPacote := pacote.NovosHandlers(svcPacote, tpl, log)
 	hPacote.Cliente = pacote.NovoCliente(os.Getenv("CLIENTE_URL"), os.Getenv("CLIENTE_SHA256"))
+	hPacote.ClienteLinux = pacote.NovoCliente(os.Getenv("CLIENTE_LINUX_URL"), os.Getenv("CLIENTE_LINUX_SHA256"))
 
 	srv := &http.Server{
 		Addr: getenv("ENDERECO", "localhost:8080"),
