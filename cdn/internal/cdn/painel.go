@@ -38,8 +38,11 @@ func (c *CDN) painel(ctx context.Context) (Painel, error) {
 	}
 	c.mu.RLock()
 	p.VersaoCatalogo, p.Faixas = c.versaoCat, len(c.chaves)
-	ultimo, enviou := c.ultimoLote, c.enviouLote
 	c.mu.RUnlock()
+	ultimo, enviou, err := c.estadoReporte(ctx)
+	if err != nil {
+		return p, err
+	}
 	p.UltimoLote = "nenhum desde que a CDN foi iniciada"
 	if enviou {
 		p.UltimoLote = "há " + duracao(time.Since(ultimo))

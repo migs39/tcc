@@ -46,8 +46,6 @@ type CDN struct {
 	faixaLivro map[int64]int64
 	chaves     map[int64]*rsa.PublicKey
 	versaoCat  int64
-	ultimoLote time.Time
-	enviouLote bool
 }
 
 func Nova(pool *pgxpool.Pool, cfg Config) *CDN {
@@ -60,18 +58,35 @@ func Nova(pool *pgxpool.Pool, cfg Config) *CDN {
 	if cfg.IntervaloLote <= 0 {
 		cfg.IntervaloLote = 24 * time.Hour
 	}
-	return &CDN{cfg: cfg, pool: pool, ultimoLote: time.Now()}
+	return &CDN{cfg: cfg, pool: pool}
 }
 
 // Migrar cria as tabelas da CDN no schema atual.
+//
+// estado_reporte tem uma única linha com a hora do último lote enviado ao
+// site (ou da primeira subida da CDN, se nenhum lote saiu ainda). Fica no
+// banco para que o prazo de um dia do reporte (D-011) valha mesmo quando a
+// CDN é reiniciada. É uma hora por lote, nunca por token (RF18).
 func Migrar(ctx context.Context, pool *pgxpool.Pool) error {
 	_, err := pool.Exec(ctx, `
 		CREATE TABLE IF NOT EXISTS tokens_usados (
 		    resumo     BYTEA   PRIMARY KEY CHECK (octet_length(resumo) = 32),
 		    token      TEXT,
 		    reportado  BOOLEAN NOT NULL DEFAULT FALSE
-		)`)
+		);
+		CREATE TABLE IF NOT EXISTS estado_reporte (
+		    unica       BOOLEAN     PRIMARY KEY DEFAULT TRUE CHECK (unica),
+		    ultimo_lote TIMESTAMPTZ NOT NULL,
+		    enviou      BOOLEAN     NOT NULL DEFAULT FALSE
+		);
+		INSERT INTO estado_reporte (ultimo_lote) VALUES (now()) ON CONFLICT DO NOTHING`)
 	return err
+}
+
+// estadoReporte lê a hora do último lote e se algum lote já foi enviado.
+func (c *CDN) estadoReporte(ctx context.Context) (ultimo time.Time, enviou bool, err error) {
+	err = c.pool.QueryRow(ctx, `SELECT ultimo_lote, enviou FROM estado_reporte`).Scan(&ultimo, &enviou)
+	return
 }
 
 // AtualizarCatalogo baixa e confere o pacote do catálogo do site para saber a

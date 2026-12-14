@@ -1,6 +1,6 @@
 @echo off
 rem Sobe o Postgres, o site, a CDN e abre a janela do programa local.
-rem Rode antes o build_app.bat. O Docker Desktop precisa estar aberto.
+rem Rode antes o build_app.bat. Se o Docker Desktop estiver fechado, ele e aberto.
 for %%I in ("%~dp0..") do set RAIZ=%%~fI
 set /p CHAVE=<"%RAIZ%\bin\chave_pacote.pub"
 rem Segredo entre site e CDN: aleatorio, criado uma vez e guardado em bin
@@ -15,7 +15,27 @@ rem e mostra o SHA-256 do zip, que precisa ser o mesmo arquivo publicado la.
 set CLIENTE_URL=https://github.com/migs39/tcc/releases/latest/download/LivrariaOT-cliente.zip
 if exist "%RAIZ%\bin\LivrariaOT-cliente.zip" for /f %%H in ('powershell -NoProfile -Command "(Get-FileHash '%RAIZ%\bin\LivrariaOT-cliente.zip').Hash"') do set CLIENTE_SHA256=%%H
 cd /d "%RAIZ%"
+rem Docker Desktop fechado: abre e espera ate 2 min pelo motor do Docker.
+docker info >nul 2>&1
+if errorlevel 1 (
+  echo Abrindo o Docker Desktop...
+  start "" "%ProgramFiles%\Docker\Docker\Docker Desktop.exe"
+  for /l %%N in (1,1,60) do (
+    docker info >nul 2>&1 && goto docker_ok
+    timeout /t 2 /nobreak >nul
+  )
+  echo ERRO: o Docker nao respondeu em 2 minutos.
+  pause
+  exit /b 1
+)
+:docker_ok
+rem Sem o Postgres pronto, o site subiria sem banco: para aqui.
 docker compose up -d --wait
+if errorlevel 1 (
+  echo ERRO: o Postgres nao ficou pronto.
+  pause
+  exit /b 1
+)
 rem Site e CDN rodam em segundo plano, sem janela; o que escrevem vai para
 rem bin\logs\. Uma execucao anterior e encerrada antes (portas 8080 e 8081).
 taskkill /f /im site.exe >nul 2>&1

@@ -9,6 +9,7 @@ import (
 	"os"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/jackc/pgx/v5/pgxpool"
 
@@ -123,6 +124,54 @@ func TestEntregaEReporte(t *testing.T) {
 		WHERE table_name = 'tokens_usados' AND table_schema = current_schema()`).Scan(&cols)
 	if cols != "reportado,resumo,token" {
 		t.Fatalf("colunas de tokens_usados: %s", cols)
+	}
+}
+
+// O prazo de um dia do reporte (D-011) conta a partir do último lote gravado
+// no banco, e não da subida do processo: uma CDN reiniciada continua devendo
+// o lote vencido.
+func TestReportePrazoSobreviveAReinicio(t *testing.T) {
+	ctx := context.Background()
+	pool := banco(t)
+	sk, _ := protocolo.GerarChaveToken()
+	lotes := 0
+	site := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		lotes++
+		w.Write([]byte(`{"aceitos":1}`))
+	}))
+	defer site.Close()
+	cfg := Config{Pasta: t.TempDir(), SiteURL: site.URL, Segredo: "s", LoteMinimo: 50, IntervaloLote: 24 * time.Hour}
+
+	c := Nova(pool, cfg)
+	c.faixaLivro = map[int64]int64{1: 10}
+	c.chaves = map[int64]*rsa.PublicKey{10: &sk.PublicKey}
+	if err := c.Guardar(1, []byte("cifrado")); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := c.Entregar(ctx, 1, token(t, sk).String()); err != nil {
+		t.Fatal(err)
+	}
+	if n, _ := c.Reportar(ctx, false); n != 0 {
+		t.Fatal("reportou antes do prazo")
+	}
+
+	// Passa mais de um dia desde o último lote; a CDN é reiniciada (Migrar de
+	// novo e outra instância) e o lote, mesmo pequeno, sai.
+	if _, err := pool.Exec(ctx, `UPDATE estado_reporte SET ultimo_lote = now() - interval '25 hours'`); err != nil {
+		t.Fatal(err)
+	}
+	if err := Migrar(ctx, pool); err != nil {
+		t.Fatal(err)
+	}
+	c2 := Nova(pool, cfg)
+	if n, err := c2.Reportar(ctx, false); err != nil || n != 1 || lotes != 1 {
+		t.Fatalf("lote vencido não saiu depois do reinício: %d, %v", n, err)
+	}
+	var enviou bool
+	var idade time.Duration
+	pool.QueryRow(ctx, `SELECT enviou, now() - ultimo_lote FROM estado_reporte`).Scan(&enviou, &idade)
+	if !enviou || idade > time.Minute {
+		t.Fatalf("estado do reporte não atualizado: enviou=%v idade=%v", enviou, idade)
 	}
 }
 

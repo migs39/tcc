@@ -30,9 +30,11 @@ func (c *CDN) Reportar(ctx context.Context, forcar bool) (int, error) {
 	if err != nil || len(tokens) == 0 {
 		return 0, err
 	}
-	c.mu.RLock()
-	venceu := time.Since(c.ultimoLote) >= c.cfg.IntervaloLote
-	c.mu.RUnlock()
+	ultimo, _, err := c.estadoReporte(ctx)
+	if err != nil {
+		return 0, err
+	}
+	venceu := time.Since(ultimo) >= c.cfg.IntervaloLote
 	if !forcar && len(tokens) < c.cfg.LoteMinimo && !venceu {
 		return 0, nil
 	}
@@ -61,9 +63,9 @@ func (c *CDN) Reportar(ctx context.Context, forcar bool) (int, error) {
 		`UPDATE tokens_usados SET reportado = TRUE, token = NULL WHERE token = ANY($1)`, tokens); err != nil {
 		return 0, err
 	}
-	c.mu.Lock()
-	c.ultimoLote, c.enviouLote = time.Now(), true
-	c.mu.Unlock()
+	if _, err := c.pool.Exec(ctx, `UPDATE estado_reporte SET ultimo_lote = now(), enviou = TRUE`); err != nil {
+		return 0, err
+	}
 	return len(tokens), nil
 }
 
